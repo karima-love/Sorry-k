@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>في كلام لازم يتقال</title>
+    <style>
+        /* =======================================
+           RESET & GLOBAL STYLES
+           ======================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: #2c3e50;
+            line-height: 1.8;
+            background-color: #f8fafc;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* =======================================
+           BACKGROUND EFFECTS
+           ======================================= */
+        .aurora-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(120deg, #e0f2fe, #fce7f3, #ffffff, #e0f2fe);
+            background-size: 300% 300%;
+            animation: gradientMove 15s ease infinite;
+            z-index: -2;
+        }
+
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* =======================================
+           GLASSMORPHISM COMPONENTS
+           ======================================= */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 90%;
+            width: 600px;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        /* =======================================
+           TYPOGRAPHY
+           ======================================= */
+        h1, h2, h3 {
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 1rem;
+        }
+
+        h1 { font-size: 2.5rem; line-height: 1.3; }
+        h2 { font-size: 1.8rem; }
+        
+        p {
+            font-size: 1.1rem;
+            color: #475569;
+            margin-bottom: 1.2rem;
+            font-weight: 500;
+        }
+
+        .deep-text {
+            font-size: 1.25rem;
+            line-height: 2;
+            color: #334155;
+            text-align: justify;
+            text-align-last: center;
+        }
+
+        /* =======================================
+           BUTTONS & INPUTS
+           ======================================= */
+        .btn {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            color: #475569;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            color: #1e293b;
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        input[type="password"] {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.5);
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 1rem;
+            outline: none;
+            font-family: inherit;
+            color: #1e293b;
+            transition: all 0.3s ease;
+        }
+
+        input[type="password"]:focus {
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.2);
+        }
+
+        /* =======================================
+           PASSWORD SCREEN
+           ======================================= */
+        #auth-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            background: linear-gradient(120deg, #e0f2fe, #fce7f3);
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        /* =======================================
+           MAIN SECTIONS & LAYOUT
+           ======================================= */
+        #main-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 1rem;
+            position: relative;
+            text-align: center;
+        }
+
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+            will-change: opacity, visibility;
+        }
+
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* =======================================
+           TIMELINE
+           ======================================= */
+        .timeline {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 2rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 20px;
+            width: 2px;
+            background: rgba(244, 114, 182, 0.4);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-right: 50px;
+            margin-bottom: 2rem;
+            text-align: right;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            right: 12px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid #f472b6;
+            box-shadow: 0 0 10px rgba(244, 114, 182, 0.3);
+            z-index: 1;
+        }
+
+        .timeline-content {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        /* =======================================
+           INTERACTIVE SLIDER
+           ======================================= */
+        .slider-container {
+            width: 100%;
+            padding: 2rem 0;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 28px;
+            width: 28px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid #f472b6;
+            cursor: pointer;
+            margin-top: -10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        input[type=range]::-webkit-slider-thumb:active {
+            transform: scale(1.2);
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            border: 1px solid rgba(244, 114, 182, 0.2);
+        }
+
+        #slider-percentage {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #f472b6;
+            margin: 1rem 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #slider-message {
+            font-size: 1.2rem;
+            color: #475569;
+            height: 60px;
+            transition: opacity 0.3s;
+        }
+
+        /* =======================================
+           MODALS & ENDING (FIXED FOR MOBILE)
+           ======================================= */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 200;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* This prevents the top from being cut off */
+            overflow-y: auto; /* This allows scrolling if text is long */
+            padding: 3rem 1rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.6s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            margin: auto; /* This naturally centers it vertically if space allows */
+            color: #fff;
+            text-align: center;
+            padding: 2rem 1rem;
+            max-width: 800px;
+            width: 100%;
+            transform: scale(0.9);
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-content p {
+            color: #e2e8f0;
+            font-size: 1.5rem;
+            line-height: 2.2;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            margin-bottom: 2rem;
+        }
+
+        #close-modal {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.2);
+            margin-bottom: 2rem; /* Add space at bottom to ensure it's easy to tap */
+        }
+
+        /* =======================================
+           MEDIA QUERIES (MOBILE FIRST OPTIMIZATION)
+           ======================================= */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+            p { font-size: 1rem; }
+            .deep-text { font-size: 1.1rem; }
+            .glass-card { padding: 1.5rem; margin: 1rem auto; border-radius: 20px; }
+            section { padding: 3rem 1rem; }
+            .modal-content p { font-size: 1.2rem; }
+            .timeline::before { right: 15px; }
+            .timeline-item { padding-right: 40px; }
+            .timeline-item::before { right: 7px; width: 16px; height: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="aurora-bg"></div>
+    <canvas id="particles-canvas"></canvas>
+
+    <div id="auth-screen">
+        <div class="glass-card" style="text-align: center; max-width: 400px;">
+            <h2 style="margin-bottom: 0.5rem;">عشان تدخلي</h2>
+            <p style="font-size: 0.9rem; margin-bottom: 2rem;">اكتبي الباسورد اللي متفقين عليه</p>
+            <input type="password" id="password-input" placeholder="الباسورد..." autocomplete="off">
+            <p id="error-text" class="error-msg">الباسورد غلط، حاولي تاني.</p>
+            <button class="btn" onclick="checkPassword()" style="width: 100%;">دخول</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        
+        <section id="hero" class="fade-in-section">
+            <div class="glass-card">
+                <h1>في كلام لازم يتقال</h1>
+                <p class="deep-text">فترة صعبة وتفاصيل كتير وقفت بينا... بس في حاجات جوايا لازم تعرفيها.</p>
+                <a href="#apology" class="btn" style="margin-top: 1.5rem;">اقرا اللي جوايا</a>
+            </div>
+        </section>
+
+        <section id="apology" class="fade-in-section">
+            <div class="glass-card">
+                <h2>رسالة من قلبي</h2>
+                <div class="deep-text">
+                    انا عارف ان الفترة اللي فاتت دي كانت صعبة ومجهدة جدا لينا احنا الاتنين. انا بعتذر من كل قلبي، اعتذار صادق وحقيقي. انا بتحمل المسؤولية الكاملة عن كل غلطة عملتها وكل مرة كنت سبب في زعلك. الخناقات زادت اوي الفترة دية، وانا عارف ومقدر قد ايه ده كان مرهق ومستنزف لطاقتك ومخزونك النفسي.<br><br>
+                    اسوأ احساس حاسس بيه دلوقتي هو  ان انا ممكن اكون سبب في تعبك النفسي وان انا استنزفتك معايا. انا ندمان بجد على كل لحظة خليتك تحسي فيها بضيق بسببي. الاعتذار ده مش مجرد كلام عشان ننهي بيه خناقة او نعدي الموقف، ده كلام طالع من قلبي. انا مقدر جدا كل حاجة عملتيها عشاني، ومقدر صبرك وتحملك ليا.
+                </div>
+            </div>
+        </section>
+
+        <section id="timeline" class="fade-in-section">
+            <h2>احنا عدينا بحاجات كتير</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <p>علاقتنا عمرها ما كانت كاملة.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <p>كان في مشاكل كتير ولحظات صعبة.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <p>كان في سوء تفاهم وفترات زعل.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <p>لكن كان دايما في محاولات للرجوع، وكان دايما في تمسك بينا.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card" style="margin-top: 1rem;">
+                <p class="deep-text" style="font-weight: 600; margin-bottom: 0;">
+                    "يمكن الدنيا دلوقتي مش في احسن حالاتها. ويمكن المسافة بينا اكبر من اللي انا متخيله. بس ده عمره ما هيخليني انسى كل حاجة حلوة عدينا بيها. ولا هيخليني اشوف ان كل اللي بينا اختفى بسبب فترة صعبة."
+                </p>
+            </div>
+        </section>
+
+        <section id="confession" class="fade-in-section">
+            <div class="glass-card">
+                <h2>الحقيقة اللي جوايا</h2>
+                <div class="deep-text">
+                    أسوأ حاجة حاسس بيها دلوقتي هي ان انا ممكن اكون سبب في تعبك. الوجع الحقيقي بالنسبالي مش الخناقة، الوجع الحقيقي ان انا شايفك متضايقة وبحس ان انا السبب. كل مرة بحس ان انا سبب زعلك بتوجع من جوايا. ساعات الكلام بيكون أقل بكتير من اللي حاسس بيه، وعندي حاجات كتير نفسي اقولها بس مش عارف اوصفها. ندمي ومشاعري من كل قلبي.
+                </div>
+            </div>
+        </section>
+
+        <section id="slider-section" class="fade-in-section">
+            <div class="glass-card">
+                <h2>لسه زعلانة مني قد ايه؟</h2>
+                <div class="slider-container">
+                    <input type="range" id="emotion-slider" min="0" max="100" value="100" step="10">
+                    <div id="slider-percentage">100%</div>
+                    <div id="slider-message">حتى لو شايفة ان مفيش حاجة اتغيرت... انا لسه اسف من كل قلبي.</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="promise" class="fade-in-section">
+            <div class="glass-card">
+                <h2>وعد</h2>
+                <div class="deep-text">
+                    انا مش هستسلم بسهولة. انا هحاول اصلح اخطائي وهحاول اكون احسن وهتعلم من اللي فات. انا متمسك بالعلاقة دي ومقدر وجودك فيها، وشايفك شخص يستحق المحاولة عشانه. مهما كانت الظروف صعبة دلوقتي، انا هكمل المحاولة ومش هسيب اللي بينا يضيع.
+                </div>
+            </div>
+        </section>
+
+        <section id="final-trigger" class="fade-in-section">
+            <button class="btn" onclick="openModal()" style="padding: 1.5rem 3rem; font-size: 1.3rem;">رسالة اخيرة</button>
+        </section>
+
+        <section id="ending" class="fade-in-section" style="min-height: 80vh;">
+            <div style="text-align: center; padding: 2rem;">
+                <p class="deep-text" style="font-size: 1.5rem; line-height: 2.2;">
+                    يمكن الدنيا دلوقتي مش زي ما انا نفسي تكون.<br>
+                    بس الحقيقة الوحيدة اللي متأكد منها...<br>
+                    ان انا اسف.<br>
+                    وان انا مقدر وجودك.<br>
+                    وان انا لسه متمسك باللي بينا.<br>
+                    وهفضل احاول...<br>
+                    طول ما في فرصة.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+    <div id="final-modal" class="modal">
+        <div class="modal-content">
+            <p>
+                مش طالب منك تنسي حاجة.<br>
+                ومش طالب منك تتجاوزي حاجة قبل وقتها.<br><br>
+                كل اللي بطلبه...<br>
+                انك تعرفي ان انا اسف بجد.<br>
+                وإن مهما حصل...<br>
+                عمري ما هبطل احاول اصلح اللي بينا.<br><br>
+                لان اللي بينا بالنسبالي<br>
+                اكبر من خناقة.<br>
+                واكبر من فترة صعبة.<br>
+                واكبر من سوء فهم.<br><br>
+                وحتى لو الطريق طويل...<br>
+                انا مستعد امشيه كله.
+            </p>
+            <button id="close-modal" class="btn" onclick="closeModal()">الرجوع للصفحة</button>
+        </div>
+    </div>
+
+    <script>
+        // =======================================
+        // PASSWORD LOGIC
+        // =======================================
+        const authScreen = document.getElementById('auth-screen');
+        const passInput = document.getElementById('password-input');
+        const errorText = document.getElementById('error-text');
+        const mainContent = document.getElementById('main-content');
+        const glassCard = authScreen.querySelector('.glass-card');
+
+        function checkPassword() {
+            if (passInput.value.trim() === "كريمتي") {
+                // Success
+                authScreen.style.opacity = '0';
+                setTimeout(() => {
+                    authScreen.style.display = 'none';
+                    mainContent.style.display = 'block';
+                    // Trigger reflow
+                    void mainContent.offsetWidth;
+                    mainContent.style.opacity = '1';
+                    initScrollAnimations();
+                }, 800);
+            } else {
+                // Error Shake
+                glassCard.classList.remove('shake');
+                void glassCard.offsetWidth; // trigger reflow
+                glassCard.classList.add('shake');
+                errorText.style.opacity = '1';
+                passInput.value = "";
+            }
+        }
+
+        passInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                checkPassword();
+            }
+        });
+
+        passInput.addEventListener("input", function() {
+            errorText.style.opacity = '0';
+        });
+
+        // =======================================
+        // SLIDER LOGIC
+        // =======================================
+        const slider = document.getElementById('emotion-slider');
+        const percentageDisplay = document.getElementById('slider-percentage');
+        const messageDisplay = document.getElementById('slider-message');
+
+        const sliderMessages = {
+            "0": "ممكن يكون لسه في حاجات محتاجة وقت... بس مجرد وجودك هنا مفرحني.",
+            "10": "حاسس ان الدنيا بدأت تهدى شوية.",
+            "20": "شكرا انك ادتيني فرصة اوصلك اللي جوايا.",
+            "30": "لسه في زعل... بس عندي امل.",
+            "40": "عارف ان الكلام لوحده مش كفاية.",
+            "50": "النص بالنص... وانا مستعد اكمل باقي الطريق.",
+            "60": "حاسس ان الجرح لسه موجود.",
+            "70": "عارف ان الثقة مش بترجع بكلمتين.",
+            "80": "حتى لو الزعل كبير... انا لسه موجود.",
+            "90": "حتى لو متضايقة جدا... انا لسه بحاول.",
+            "100": "حتى لو شايفة ان مفيش حاجة اتغيرت... انا لسه اسف من كل قلبي."
+        };
+
+        slider.addEventListener('input', function() {
+            const val = this.value;
+            percentageDisplay.innerText = val + '%';
+            
+            messageDisplay.style.opacity = '0';
+            setTimeout(() => {
+                messageDisplay.innerText = sliderMessages[val];
+                messageDisplay.style.opacity = '1';
+            }, 150);
+        });
+
+        // =======================================
+        // MODAL LOGIC (FIXED)
+        // =======================================
+        const modal = document.getElementById('final-modal');
+
+        function openModal() {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // يمنع الصفحة اللي ورا من إنها تتحرك
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = ''; // يرجع الصفحة لحالتها الطبيعية عشان تكمل عادي
+        }
+
+        // =======================================
+        // SCROLL ANIMATIONS
+        // =======================================
+        function initScrollAnimations() {
+            const sections = document.querySelectorAll('.fade-in-section');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, {
+                threshold: 0.15,
+                rootMargin: "0px 0px -50px 0px"
+            });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        }
+
+        // =======================================
+        // PARTICLES & HEARTS ENGINE (CANVAS)
+        // =======================================
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 200;
+                this.size = Math.random() * 4 + 1;
+                this.speedY = Math.random() * 1 + 0.3;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.isHeart = Math.random() > 0.8;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+
+            update() {
+                this.y -= this.speedY;
+                this.x += this.speedX;
+
+                if (this.y < -50) {
+                    this.y = canvas.height + 50;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                if (this.isHeart) {
+                    this.drawHeart(this.x, this.y, this.size * 2);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                }
+            }
+
+            drawHeart(x, y, size) {
+                ctx.beginPath();
+                ctx.moveTo(x, y + size / 4);
+                ctx.quadraticCurveTo(x, y, x - size / 2, y);
+                ctx.quadraticCurveTo(x - size, y, x - size, y + size / 2.5);
+                ctx.bezierCurveTo(x - size, y + size, x, y + size * 1.5, x, y + size * 2);
+                ctx.bezierCurveTo(x + size, y + size, x + size, y + size / 2.5, x + size, y);
+                ctx.quadraticCurveTo(x + size, y, x + size / 2, y);
+                ctx.quadraticCurveTo(x, y, x, y + size / 4);
+                ctx.fillStyle = '#ffb6c1';
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.width * canvas.height) / 15000;
+            if (numberOfParticles > 50) numberOfParticles = 50; 
+            
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            initParticles();
+        });
+
+    </script>
+</body>
+</html>
